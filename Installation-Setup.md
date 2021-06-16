@@ -1,26 +1,57 @@
 # Setup abstruse
 
-After you got `abstruse` running head over to `http://localhost:6500`.
+You can download prebuilt binaries from [releases tab](https://github.com/bleenco/abstruse/releases), or build abstruse directly from source:
 
-## Prerequesites
+## Building from source
 
-- SQLite3
-- Docker
+You need to execute following command (on debian) to get all the packages required for abstruse to work. If you are running on debian stable, install golang from golang.org/doc/install - to make sure that the version is not outdated.
+Same apply to node.js [install it from nodesource](https://github.com/nodesource/distributions#installation-instructions)
 
-Initialy you'll be prompted with checks if everything is ready for abstruse to run on your system: 
+```bash
+# apt install git make gcc protobuf-compiler -y
+```
 
-![1-prerequesites](https://cloud.githubusercontent.com/assets/1796022/26520111/9aff8f1a-42cc-11e7-892b-b6c6b09e686f.png)
+```bash
+$ git clone https://github.com/bleenco/abstruse
+$ cd abstruse
+$ make install_dependencies
+$ make
+```
 
-After everything is green, you can head out to the next page, where you'll need to fill up the form for initial user:
+in `build/` directory you will have `abstruse-server` and `abstruse-worker`.
 
-![2-admin](https://cloud.githubusercontent.com/assets/1796022/26520112/9c9b1f10-42cc-11e7-9553-73c0dfc8e6c8.png)
+## Configuring
 
-Next step is to configure abstruse docker image, which will be done automatically, you'll just need to wait here:
+Configuring can be done from env variables or flags. I'd recommend environment variables, because command running on host can be read easily:
+![htop in action](https://user-images.githubusercontent.com/20381330/122237485-a78c5780-cebf-11eb-9875-8e7ccdc509c0.png)
 
-![3-docker-setup](https://cloud.githubusercontent.com/assets/1796022/26520114/9eb4ef2e-42cc-11e7-926c-08670981d3f5.png)
+Let's create some simple script that will run a server and a runner
 
-Depending on your internet connection, but in approximately 3mins this should be done and now you shall see:
+```bash 
+JWTSECRET=change9
 
-![4-completed](https://cloud.githubusercontent.com/assets/1796022/26520116/a0f11a74-42cc-11e7-917b-a361350d9c8e.png)
+ABSTRUSE_HTTP_ADDR=0.0.0.0:8080 \
+ABSTRUSE_AUTH_JWTSECRET=$JWTSECRET \
+ABSTRUSE_DB_DRIVER=sqlite3 \
+ABSTRUSE_LOGGER_LEVEL=debug \
+./abstruse-server &
+disown $!
 
-and voila! 
+ABSTRUSE_GRPC_ADDR=0.0.0.0:3330 \
+ABSTRUSE_AUTH_JWTSECRET=$JWTSECRET \
+ABSTRUSE_SERVER_ADDR=http://127.0.0.1:8080 \
+ABSTRUSE_SCHEDULER_MAXPARALLEL=4 \
+./abstruse-worker &
+disown $!
+```
+
+If you wish to use MySQL change `ABSTRUSE_DB_DRIVER` to `mysql` and add these variables:
+```bash
+ABSTRUSE_DB_HOST=localhost \
+ABSTRUSE_DB_PORT=3306 \
+ABSTRUSE_DB_PASSWORD=mydbpassword \
+```
+
+note: Make sure that `./abstruse-worker` and `./abstruse-server` are in the same directory, and have executable permissions (`chmod +x`)
+
+Viola! It all *should* work now!
