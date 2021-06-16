@@ -54,4 +54,10 @@ ABSTRUSE_DB_PASSWORD=mydbpassword \
 
 note: Make sure that `./abstruse-worker` and `./abstruse-server` are in the same directory, and have executable permissions (`chmod +x`)
 
+## Configuring part 2
+
+Then, after abstruse is running you can go to `127.0.0.1:8080` and finish setup.
+
+![user account](https://user-images.githubusercontent.com/20381330/122240279-ef13e300-cec1-11eb-9f34-1515ed4924be.png)
+
 Viola! It all *should* work now!
